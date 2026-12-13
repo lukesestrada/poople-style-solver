@@ -19,7 +19,8 @@ def read_words(path, length=None):
 
 def load_words(goal_word):
     if goal_word == "poop":
-        return read_words(CANDIDATES_PATH)
+        # 4-letter enable1 words plus hand-added Poople words missing from enable1
+        return read_words(WORDS_PATH, length=4) | read_words(CANDIDATES_PATH)
     return read_words(WORDS_PATH, length=len(goal_word))
 
 #################################################################################
