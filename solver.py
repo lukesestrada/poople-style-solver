@@ -3,23 +3,24 @@ import argparse
 from pathlib import Path
 
 #################################################################################
-#                    1) DATA LOADING
+#                    1) DATA LOADING 
 #################################################################################
 
 DATA_DIR = Path(__file__).parent / "data"
+WORDS_PATH = DATA_DIR / "enable1_words.txt"
+CANDIDATES_PATH = DATA_DIR / "poople_candidates.txt" 
 
-def load_words(path=DATA_DIR / "enable1_words.txt",
-               extra=(DATA_DIR / "candidates.txt",),
-               length=4):
-    """Read a word file plus any extra files -> return a set of lowercase words."""
-    words = set()
-    for p in (path, *extra):
-        with open(p, encoding="utf-8") as f:
-            for line in f:
-                w = line.strip().lower()
-                if w.isalpha() and len(w) == length:
-                    words.add(w)
-    return words
+def read_words(path, length=None):
+    """Read one word per line -> set of lowercase alphabetic words (optionally of a given length)."""
+    with open(path, encoding="utf-8") as f:
+        words = {line.strip().lower() for line in f}
+    return {w for w in words if w.isalpha() and (length is None or len(w) == length)}
+
+
+def load_words(goal_word):
+    if goal_word == "poop":
+        return read_words(CANDIDATES_PATH)
+    return read_words(WORDS_PATH, length=len(goal_word))
 
 #################################################################################
 #                    2) TREE AND NODE CLASSES
@@ -47,15 +48,17 @@ class Tree():
 #                    3) SEARCH FUNCTION
 #################################################################################
 
-def search(start_word: str, words: set[str]) -> Tree: 
+def search(start_word: str, goal_word: str, words: set[str]) -> list[str]: 
 
     #bad input handling 
-    if len(start_word) != 4:
-        raise ValueError(f"Start word '{start_word}' must be 4 letters long.")
-    if not start_word.islower():
-        raise ValueError(f"Start word {start_word} needs to be all lower case")
+    if len(start_word) != len(goal_word):
+        raise ValueError(f"Start word '{start_word}' must be the same length as {goal_word}.")
+    if not start_word.islower() or not goal_word.islower():
+        raise ValueError(f"Start word {start_word} and goal word {goal_word} need to be all lower case")
     if start_word not in words:
-            raise ValueError(f"Start word '{start_word}' not in word list.")
+        raise ValueError(f"Start word '{start_word}' not in word list.")
+    if goal_word not in words: 
+        raise ValueError(f"Goal word '{goal_word}' not in word list.")
 
     tree = Tree(start_word)
     seen = set()
@@ -65,11 +68,11 @@ def search(start_word: str, words: set[str]) -> Tree:
 
         curr_node = tree.frontier.popleft() #get oldest node
 
-        for i in range(4): 
+        for i in range(len(start_word)): 
             for letter in "abcdefghijklmnopqrstuvwxyz":
                 new_word = curr_node.word[0:i] + letter + curr_node.word[i+1:]
 
-                if new_word == "poop":
+                if new_word == goal_word:
                     path = [new_word]
 
                     #traverse back up path 
@@ -93,8 +96,9 @@ def search(start_word: str, words: set[str]) -> Tree:
 #################################################################################
 
 def parse_args(): 
-    parser = argparse.ArgumentParser(description="Poople solver")
-    parser.add_argument("start", help="four letter starting word")
+    parser = argparse.ArgumentParser(description="Word bridge solver")
+    parser.add_argument("start", help="starting word")
+    parser.add_argument("goal", helper="word to be reach")
 
     return parser.parse_args()
 
@@ -105,11 +109,12 @@ def parse_args():
 def main():
     args = parse_args()
     start_word = args.start 
+    goal_word = args.goal 
     words = load_words()
-    path = search(start_word, words)
+    path = search(start_word, goal_word, words)
 
     if path is None:
-        print(f"There is no path from {start_word} to poop")
+        print(f"There is no path from {start_word} to {goal_word}")
     else:
         print()
         print(f"Optimal path is {len(path)-1} step(s).")
