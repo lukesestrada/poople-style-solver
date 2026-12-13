@@ -1,4 +1,4 @@
-# Poople Solver
+# Poople Style Word Bridge Solver
 
 I was ragebaited by [Poople](https://poople.io/) the other day, and I decided that making a solver would be a fun exercise. I took it as an opportunity to practice the fundamentals (graphs, search) by hand, in hopes that doing so might slow the AI-induced rot of my brain.
 
@@ -28,7 +28,7 @@ cold -> wold -> word -> ward -> warm
 
 ## Data
 
-- `data/enable1_words.txt`: the [ENABLE](https://everything2.com/title/ENABLE+word+list) word list (~173k English words, public domain), commonly used in word games.
+- `data/enable1_words.txt`: the [ENABLE](https://everything2.com/title/ENABLE+word+list) word list (~173k English words, public domain), commonly used in word games. **NOTE: some of the words in enable, especially of shorter length, are lowkey questionable (ex. certain non-words like "aah" found in the data), so the solutions and summary statistics are potentially subject to being artificially shortened / well-connected since there are probably more words included than there should be. I didn't much  in depth data checks or cleaning though. 
 - `data/poople_candidates.txt`: words Poople accepts that aren't in enable1, mostly slang and endgame words like "boop" and "noob". The Poople word list is the 4-letter enable1 words plus these.
 
 ## Analysis (`testing.ipynb`)
