@@ -104,7 +104,7 @@ def search(start_word: str, goal_word: str, words: set[str]) -> list[str]:
 def parse_args(): 
     parser = argparse.ArgumentParser(description="Word bridge solver")
     parser.add_argument("start", help="starting word")
-    parser.add_argument("goal", helper="word to be reach")
+    parser.add_argument("goal", help="word to reach")
 
     return parser.parse_args()
 
@@ -116,7 +116,7 @@ def main():
     args = parse_args()
     start_word = args.start 
     goal_word = args.goal 
-    words = load_words()
+    words = load_words(goal_word)
     path = search(start_word, goal_word, words)
 
     if path is None:
